@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PageTurn – Nhà sách hiện đại</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ── RESET & BASE ─────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink:     #1a1208;
+      --paper:   #faf7f2;
+      --cream:   #f0ead8;
+      --amber:   #c8860a;
+      --rust:    #b84c1e;
+      --sage:    #4a7c59;
+      --muted:   #7a6e5f;
+      --card-bg: #ffffff;
+      --shadow:  0 4px 24px rgba(26,18,8,.10);
+      --radius:  12px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    /* ── NAVBAR ────────────────────────────────────────────────────── */
+    #navbar {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--ink);
+      padding: 0 5vw;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px;
+      box-shadow: 0 2px 20px rgba(0,0,0,.3);
+    }
+
+    #navbar .brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem; font-weight: 900;
+      color: var(--amber);
+      letter-spacing: -.5px;
+      text-decoration: none;
+    }
+    #navbar .brand span { color: #fff; }
+
+    .nav-links {
+      display: flex; gap: 2rem; list-style: none;
+    }
+    .nav-links a {
+      color: #ccc; text-decoration: none;
+      font-size: .9rem; font-weight: 500;
+      letter-spacing: .3px;
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--amber); }
+
+    .nav-actions { display: flex; align-items: center; gap: 1rem; }
+
+    #search-bar {
+      display: flex; align-items: center;
+      background: rgba(255,255,255,.1);
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 40px;
+      overflow: hidden;
+      transition: border-color .2s;
+    }
+    #search-bar:focus-within { border-color: var(--amber); }
+
+    #search-input {
+      background: transparent; border: none; outline: none;
+      color: #fff; padding: .5rem 1rem;
+      font-family: 'DM Sans', sans-serif; font-size: .875rem;
+      width: 200px;
+    }
+    #search-input::placeholder { color: #999; }
+
+    #search-btn {
+      background: var(--amber); border: none; cursor: pointer;
+      color: #fff; padding: .5rem .85rem;
+      font-size: .85rem; font-weight: 600;
+      transition: background .2s;
+    }
+    #search-btn:hover { background: #a86e06; }
+
+    #cart-btn {
+      position: relative;
+      background: var(--rust); border: none; cursor: pointer;
+      color: #fff; padding: .5rem 1rem;
+      border-radius: 40px; font-weight: 600; font-size: .875rem;
+      display: flex; align-items: center; gap: .4rem;
+      transition: background .2s, transform .15s;
+    }
+    #cart-btn:hover { background: #962f0e; transform: translateY(-1px); }
+
+    #cart-count {
+      background: #fff; color: var(--rust);
+      font-size: .7rem; font-weight: 700;
+      border-radius: 50%; width: 18px; height: 18px;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* ── HERO ──────────────────────────────────────────────────────── */
+    #hero {
+      background: linear-gradient(135deg, var(--ink) 0%, #2d1f0a 60%, #1a0f04 100%);
+      padding: 80px 5vw 100px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center;
+      position: relative; overflow: hidden;
+    }
+    #hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c8860a' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    #hero-text { position: relative; }
+    #hero-text .tag {
+      display: inline-block;
+      background: var(--amber); color: #fff;
+      font-size: .75rem; font-weight: 700; letter-spacing: 2px;
+      text-transform: uppercase; padding: .3rem .8rem;
+      border-radius: 4px; margin-bottom: 1.2rem;
+    }
+    #hero-text h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.2rem, 4vw, 3.4rem);
+      font-weight: 900; line-height: 1.1;
+      color: #fff; margin-bottom: 1.2rem;
+    }
+    #hero-text h1 em { color: var(--amber); font-style: italic; }
+    #hero-text p {
+      color: #aaa; font-size: 1rem; line-height: 1.7;
+      max-width: 480px; margin-bottom: 2rem;
+    }
+
+    #hero-cta {
+      display: flex; gap: 1rem; flex-wrap: wrap;
+    }
+    #hero-cta .btn-primary {
+      background: var(--amber); color: #fff;
+      border: none; cursor: pointer;
+      padding: .85rem 2rem; border-radius: 40px;
+      font-weight: 700; font-size: 1rem;
+      transition: transform .2s, box-shadow .2s;
+      text-decoration: none; display: inline-block;
+    }
+    #hero-cta .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(200,134,10,.4);
+    }
+    #hero-cta .btn-outline {
+      background: transparent; color: #fff;
+      border: 1.5px solid rgba(255,255,255,.3); cursor: pointer;
+      padding: .85rem 2rem; border-radius: 40px;
+      font-weight: 600; font-size: 1rem;
+      transition: border-color .2s, color .2s;
+      text-decoration: none; display: inline-block;
+    }
+    #hero-cta .btn-outline:hover { border-color: var(--amber); color: var(--amber); }
+
+    #hero-visual {
+      position: relative;
+      display: flex; justify-content: center; align-items: center;
+    }
+    .book-stack {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+      transform: perspective(800px) rotateY(-8deg) rotateX(4deg);
+    }
+    .hero-book {
+      border-radius: 8px; overflow: hidden;
+      box-shadow: 8px 12px 32px rgba(0,0,0,.5);
+      transition: transform .3s;
+      cursor: pointer;
+    }
+    .hero-book:hover { transform: translateY(-6px); }
+    .hero-book:nth-child(2) { margin-top: 24px; }
+    .hero-book:nth-child(4) { margin-top: -16px; }
+
+    .book-cover {
+      width: 140px; height: 200px;
+      display: flex; flex-direction: column;
+      justify-content: flex-end; padding: 16px;
+      position: relative;
+    }
+    .book-cover .cover-title {
+      font-family: 'Playfair Display', serif;
+      font-size: .8rem; font-weight: 700;
+      color: #fff; line-height: 1.2; margin-bottom: 4px;
+    }
+    .book-cover .cover-author {
+      font-size: .65rem; color: rgba(255,255,255,.7);
+    }
+
+    /* ── CATEGORIES ────────────────────────────────────────────────── */
+    #categories {
+      padding: 60px 5vw 40px;
+      background: var(--cream);
+    }
+    #categories h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem; font-weight: 700;
+      margin-bottom: 1.5rem; color: var(--ink);
+    }
+    #category-list {
+      display: flex; gap: 12px; flex-wrap: wrap;
+    }
+    .category-tag {
+      padding: .55rem 1.2rem;
+      border-radius: 40px; cursor: pointer;
+      font-weight: 600; font-size: .875rem;
+      transition: all .2s;
+      border: 2px solid transparent;
+    }
+    .category-tag.active,
+    .category-tag:hover {
+      background: var(--ink); color: #fff;
+      border-color: var(--ink);
+    }
+    .category-tag:not(.active) {
+      background: #fff; color: var(--ink);
+      border-color: #ddd;
+    }
+
+    /* ── PRODUCT GRID ──────────────────────────────────────────────── */
+    #products {
+      padding: 40px 5vw 80px;
+    }
+
+    .section-header {
+      display: flex; justify-content: space-between; align-items: baseline;
+      margin-bottom: 2rem;
+    }
+    .section-header h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem; font-weight: 700;
+    }
+    .section-header a {
+      color: var(--amber); font-weight: 600; font-size: .9rem;
+      text-decoration: none;
+    }
+
+    #product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 24px;
+    }
+
+    .book-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: transform .25s, box-shadow .25s;
+      cursor: pointer;
+    }
+    .book-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 16px 40px rgba(26,18,8,.15);
+    }
+
+    .book-cover-wrap {
+      width: 100%; aspect-ratio: 3/4;
+      position: relative; overflow: hidden;
+    }
+    .book-cover-wrap .cover-img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform .4s;
+    }
+    .book-card:hover .cover-img { transform: scale(1.04); }
+
+    .book-badge {
+      position: absolute; top: 12px; left: 12px;
+      background: var(--rust); color: #fff;
+      font-size: .65rem; font-weight: 700; letter-spacing: 1px;
+      text-transform: uppercase; padding: .25rem .6rem;
+      border-radius: 4px;
+    }
+    .book-badge.new    { background: var(--sage); }
+    .book-badge.sale   { background: var(--rust); }
+    .book-badge.hot    { background: var(--amber); }
+
+    .book-info {
+      padding: 16px;
+    }
+    .book-genre {
+      font-size: .72rem; color: var(--muted); font-weight: 600;
+      letter-spacing: 1px; text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .book-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem; font-weight: 700; line-height: 1.3;
+      margin-bottom: 4px; color: var(--ink);
+    }
+    .book-author {
+      font-size: .8rem; color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .book-rating {
+      display: flex; align-items: center; gap: 6px;
+      margin-bottom: 12px;
+    }
+    .stars { color: var(--amber); font-size: .85rem; }
+    .rating-count { font-size: .75rem; color: var(--muted); }
+
+    .book-footer {
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .book-price {
+      font-size: 1.15rem; font-weight: 700; color: var(--rust);
+    }
+    .book-price .original {
+      font-size: .8rem; color: var(--muted);
+      text-decoration: line-through; margin-left: 4px;
+      font-weight: 400;
+    }
+
+    .add-to-cart {
+      background: var(--ink); color: #fff;
+      border: none; cursor: pointer;
+      padding: .45rem .85rem; border-radius: 8px;
+      font-size: .8rem; font-weight: 600;
+      transition: background .2s, transform .15s;
+    }
+    .add-to-cart:hover { background: var(--amber); transform: scale(1.05); }
+
+    /* ── NEWSLETTER ────────────────────────────────────────────────── */
+    #newsletter {
+      background: var(--ink);
+      padding: 70px 5vw;
+      text-align: center;
+    }
+    #newsletter h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem; color: #fff;
+      margin-bottom: .8rem;
+    }
+    #newsletter p { color: #aaa; margin-bottom: 2rem; }
+
+    #newsletter-form {
+      display: flex; gap: 12px; justify-content: center;
+      max-width: 480px; margin: 0 auto;
+    }
+    #newsletter-email {
+      flex: 1;
+      background: rgba(255,255,255,.1);
+      border: 1.5px solid rgba(255,255,255,.2);
+      border-radius: 40px; color: #fff;
+      padding: .75rem 1.2rem; outline: none;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .9rem;
+      transition: border-color .2s;
+    }
+    #newsletter-email::placeholder { color: #888; }
+    #newsletter-email:focus { border-color: var(--amber); }
+
+    #newsletter-submit {
+      background: var(--amber); color: #fff;
+      border: none; cursor: pointer;
+      padding: .75rem 1.5rem; border-radius: 40px;
+      font-weight: 700; font-size: .9rem;
+      transition: background .2s;
+      white-space: nowrap;
+    }
+    #newsletter-submit:hover { background: #a86e06; }
+
+    #newsletter-message {
+      margin-top: 1rem; font-size: .9rem;
+      min-height: 24px;
+    }
+    #newsletter-message.success { color: #6fcf97; }
+    #newsletter-message.error   { color: #eb5757; }
+
+    /* ── LOGIN MODAL ───────────────────────────────────────────────── */
+    #login-modal {
+      display: none; position: fixed; inset: 0; z-index: 999;
+      background: rgba(0,0,0,.6); backdrop-filter: blur(4px);
+      align-items: center; justify-content: center;
+    }
+    #login-modal.open { display: flex; }
+
+    #login-form-wrap {
+      background: #fff; border-radius: 20px;
+      padding: 40px; width: 100%; max-width: 420px;
+      box-shadow: 0 32px 80px rgba(0,0,0,.3);
+      position: relative;
+    }
+    #login-form-wrap h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem; margin-bottom: .4rem;
+    }
+    #login-form-wrap p { color: var(--muted); margin-bottom: 1.8rem; font-size: .9rem; }
+
+    #close-modal {
+      position: absolute; top: 16px; right: 20px;
+      background: none; border: none; cursor: pointer;
+      font-size: 1.4rem; color: var(--muted);
+    }
+
+    .form-group { margin-bottom: 1.2rem; }
+    .form-group label {
+      display: block; font-size: .8rem; font-weight: 600;
+      color: var(--muted); margin-bottom: .4rem; letter-spacing: .5px;
+      text-transform: uppercase;
+    }
+    .form-group input {
+      width: 100%; padding: .75rem 1rem;
+      border: 1.5px solid #e0dcd6; border-radius: 10px;
+      font-family: 'DM Sans', sans-serif; font-size: .95rem;
+      outline: none; transition: border-color .2s;
+      color: var(--ink);
+    }
+    .form-group input:focus { border-color: var(--amber); }
+
+    #login-btn {
+      width: 100%; background: var(--ink); color: #fff;
+      border: none; cursor: pointer; padding: .9rem;
+      border-radius: 10px; font-weight: 700; font-size: 1rem;
+      margin-top: .5rem; transition: background .2s;
+    }
+    #login-btn:hover { background: var(--amber); }
+
+    #login-error {
+      color: var(--rust); font-size: .85rem;
+      margin-top: .8rem; min-height: 20px; text-align: center;
+    }
+    #login-success {
+      color: var(--sage); font-size: .85rem;
+      margin-top: .8rem; min-height: 20px; text-align: center;
+      display: none;
+    }
+
+    /* ── TOAST ─────────────────────────────────────────────────────── */
+    #toast {
+      position: fixed; bottom: 30px; right: 30px; z-index: 9999;
+      background: var(--ink); color: #fff;
+      padding: 1rem 1.5rem; border-radius: 12px;
+      font-size: .9rem; font-weight: 500;
+      box-shadow: 0 8px 32px rgba(0,0,0,.3);
+      transform: translateY(100px); opacity: 0;
+      transition: all .3s cubic-bezier(.34,1.56,.64,1);
+      pointer-events: none;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+
+    /* ── FOOTER ────────────────────────────────────────────────────── */
+    #footer {
+      background: #111; color: #888;
+      padding: 40px 5vw;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 1rem;
+    }
+    #footer .brand-footer {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem; color: var(--amber);
+    }
+    #footer p { font-size: .8rem; }
+
+    /* ── RESPONSIVE ────────────────────────────────────────────────── */
+    @media (max-width: 768px) {
+      #hero { grid-template-columns: 1fr; }
+      #hero-visual { display: none; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════ NAVBAR ═══════════════════════════════════── -->
+<nav id="navbar">
+  <a href="#" class="brand">Page<span>Turn</span></a>
+
+  <ul class="nav-links">
+    <li><a href="#products">Sách</a></li>
+    <li><a href="#categories">Thể loại</a></li>
+    <li><a href="#newsletter">Khuyến mãi</a></li>
+    <li><a id="login-link" href="#">Đăng nhập</a></li>
+  </ul>
+
+  <div class="nav-actions">
+    <div id="search-bar">
+      <input id="search-input" type="text" placeholder="Tìm sách, tác giả…" />
+      <button id="search-btn">Tìm</button>
+    </div>
+    <button id="cart-btn">
+      🛒 Giỏ hàng
+      <span id="cart-count">0</span>
+    </button>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════ HERO ═════════════════════════════════════── -->
+<section id="hero">
+  <div id="hero-text">
+    <span class="tag">Mới nhất 2024</span>
+    <h1>Khám phá thế giới qua từng <em>trang sách</em></h1>
+    <p>Hơn 10.000 đầu sách chọn lọc từ văn học, khoa học, nghệ thuật đến kinh doanh. Giao hàng tận nơi trong 24h.</p>
+    <div id="hero-cta">
+      <a href="#products" class="btn-primary" id="hero-shop-btn">Mua ngay</a>
+      <a href="#categories" class="btn-outline">Xem thể loại</a>
+    </div>
+  </div>
+
+  <div id="hero-visual">
+    <div class="book-stack">
+      <div class="hero-book">
+        <div class="book-cover" style="background:linear-gradient(145deg,#1a3c5e,#2e6d9e)">
+          <div class="cover-title">Đắc Nhân Tâm</div>
+          <div class="cover-author">Dale Carnegie</div>
+        </div>
+      </div>
+      <div class="hero-book">
+        <div class="book-cover" style="background:linear-gradient(145deg,#4a1a2e,#8b3a5a)">
+          <div class="cover-title">Nhà Giả Kim</div>
+          <div class="cover-author">Paulo Coelho</div>
+        </div>
+      </div>
+      <div class="hero-book">
+        <div class="book-cover" style="background:linear-gradient(145deg,#1a4a2e,#2d7a4a)">
+          <div class="cover-title">Sapiens</div>
+          <div class="cover-author">Yuval Noah Harari</div>
+        </div>
+      </div>
+      <div class="hero-book">
+        <div class="book-cover" style="background:linear-gradient(145deg,#4a3a1a,#8b6a2e)">
+          <div class="cover-title">Tư Duy Nhanh &amp; Chậm</div>
+          <div class="cover-author">Daniel Kahneman</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ CATEGORIES ═══════════════════════════════── -->
+<section id="categories">
+  <h2>Thể loại nổi bật</h2>
+  <div id="category-list">
+    <button class="category-tag active" data-cat="all">Tất cả</button>
+    <button class="category-tag" data-cat="van-hoc">Văn học</button>
+    <button class="category-tag" data-cat="kinh-doanh">Kinh doanh</button>
+    <button class="category-tag" data-cat="khoa-hoc">Khoa học</button>
+    <button class="category-tag" data-cat="tam-ly">Tâm lý</button>
+    <button class="category-tag" data-cat="thieu-nhi">Thiếu nhi</button>
+    <button class="category-tag" data-cat="lich-su">Lịch sử</button>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ PRODUCTS ════════════════════════════════── -->
+<section id="products">
+  <div class="section-header">
+    <h2>Sách nổi bật</h2>
+    <a href="#">Xem tất cả →</a>
+  </div>
+
+  <div id="product-grid">
+
+    <div class="book-card" data-id="1" data-cat="tam-ly">
+      <div class="book-cover-wrap">
+        <div class="cover-img" style="background:linear-gradient(145deg,#1a3c5e 0%,#2e6d9e 100%);width:100%;height:100%;display:flex;align-items:flex-end;padding:20px">
+          <div style="color:#fff">
+            <div style="font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;line-height:1.2;margin-bottom:4px">Đắc Nhân Tâm</div>
+            <div style="font-size:.75rem;opacity:.8">Dale Carnegie</div>
+          </div>
+        </div>
+        <span class="book-badge hot">HOT</span>
+      </div>
+      <div class="book-info">
+        <div class="book-genre">Tâm lý – Kỹ năng</div>
+        <div class="book-title">Đắc Nhân Tâm</div>
+        <div class="book-author">Dale Carnegie</div>
+        <div class="book-rating">
+          <span class="stars">★★★★★</span>
+          <span class="rating-count">(2.4k đánh giá)</span>
+        </div>
+        <div class="book-footer">
+          <div class="book-price">86.000đ <span class="original">120.000đ</span></div>
+          <button class="add-to-cart" data-book-id="1" data-book-name="Đắc Nhân Tâm">+ Thêm</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="book-card" data-id="2" data-cat="van-hoc">
+      <div class="book-cover-wrap">
+        <div class="cover-img" style="background:linear-gradient(145deg,#4a1a2e,#8b3a5a);width:100%;height:100%;display:flex;align-items:flex-end;padding:20px">
+          <div style="color:#fff">
+            <div style="font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;line-height:1.2;margin-bottom:4px">Nhà Giả Kim</div>
+            <div style="font-size:.75rem;opacity:.8">Paulo Coelho</div>
+          </div>
+        </div>
+        <span class="book-badge new">MỚI</span>
+      </div>
+      <div class="book-info">
+        <div class="book-genre">Văn học – Tiểu thuyết</div>
+        <div class="book-title">Nhà Giả Kim</div>
+        <div class="book-author">Paulo Coelho</div>
+        <div class="book-rating">
+          <span class="stars">★★★★★</span>
+          <span class="rating-count">(3.1k đánh giá)</span>
+        </div>
+        <div class="book-footer">
+          <div class="book-price">72.000đ</div>
+          <button class="add-to-cart" data-book-id="2" data-book-name="Nhà Giả Kim">+ Thêm</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="book-card" data-id="3" data-cat="khoa-hoc">
+      <div class="book-cover-wrap">
+        <div class="cover-img" style="background:linear-gradient(145deg,#1a4a2e,#2d7a4a);width:100%;height:100%;display:flex;align-items:flex-end;padding:20px">
+          <div style="color:#fff">
+            <div style="font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;line-height:1.2;margin-bottom:4px">Sapiens</div>
+            <div style="font-size:.75rem;opacity:.8">Yuval Noah Harari</div>
+          </div>
+        </div>
+        <span class="book-badge hot">HOT</span>
+      </div>
+      <div class="book-info">
+        <div class="book-genre">Khoa học – Lịch sử</div>
+        <div class="book-title">Sapiens: Lược sử loài người</div>
+        <div class="book-author">Yuval Noah Harari</div>
+        <div class="book-rating">
+          <span class="stars">★★★★☆</span>
+          <span class="rating-count">(1.8k đánh giá)</span>
+        </div>
+        <div class="book-footer">
+          <div class="book-price">145.000đ <span class="original">180.000đ</span></div>
+          <button class="add-to-cart" data-book-id="3" data-book-name="Sapiens">+ Thêm</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="book-card" data-id="4" data-cat="kinh-doanh">
+      <div class="book-cover-wrap">
+        <div class="cover-img" style="background:linear-gradient(145deg,#3a1a0a,#7a3a1a);width:100%;height:100%;display:flex;align-items:flex-end;padding:20px">
+          <div style="color:#fff">
+            <div style="font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;line-height:1.2;margin-bottom:4px">Zero to One</div>
+            <div style="font-size:.75rem;opacity:.8">Peter Thiel</div>
+          </div>
+        </div>
+        <span class="book-badge sale">SALE</span>
+      </div>
+      <div class="book-info">
+        <div class="book-genre">Kinh doanh – Khởi nghiệp</div>
+        <div class="book-title">Zero to One</div>
+        <div class="book-author">Peter Thiel</div>
+        <div class="book-rating">
+          <span class="stars">★★★★★</span>
+          <span class="rating-count">(980 đánh giá)</span>
+        </div>
+        <div class="book-footer">
+          <div class="book-price">98.000đ <span class="original">140.000đ</span></div>
+          <button class="add-to-cart" data-book-id="4" data-book-name="Zero to One">+ Thêm</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="book-card" data-id="5" data-cat="tam-ly">
+      <div class="book-cover-wrap">
+        <div class="cover-img" style="background:linear-gradient(145deg,#1a1a4a,#2e2e8b);width:100%;height:100%;display:flex;align-items:flex-end;padding:20px">
+          <div style="color:#fff">
+            <div style="font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;line-height:1.2;margin-bottom:4px">Tư Duy Nhanh &amp; Chậm</div>
+            <div style="font-size:.75rem;opacity:.8">Daniel Kahneman</div>
+          </div>
+        </div>
+      </div>
+      <div class="book-info">
+        <div class="book-genre">Tâm lý học</div>
+        <div class="book-title">Tư Duy Nhanh &amp; Chậm</div>
+        <div class="book-author">Daniel Kahneman</div>
+        <div class="book-rating">
+          <span class="stars">★★★★☆</span>
+          <span class="rating-count">(1.2k đánh giá)</span>
+        </div>
+        <div class="book-footer">
+          <div class="book-price">115.000đ</div>
+          <button class="add-to-cart" data-book-id="5" data-book-name="Tư Duy Nhanh & Chậm">+ Thêm</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="book-card" data-id="6" data-cat="lich-su">
+      <div class="book-cover-wrap">
+        <div class="cover-img" style="background:linear-gradient(145deg,#2a1a0a,#5a3a18);width:100%;height:100%;display:flex;align-items:flex-end;padding:20px">
+          <div style="color:#fff">
+            <div style="font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;line-height:1.2;margin-bottom:4px">Lịch sử Việt Nam</div>
+            <div style="font-size:.75rem;opacity:.8">Nhiều tác giả</div>
+          </div>
+        </div>
+        <span class="book-badge new">MỚI</span>
+      </div>
+      <div class="book-info">
+        <div class="book-genre">Lịch sử</div>
+        <div class="book-title">Đại Việt Sử Ký Toàn Thư</div>
+        <div class="book-author">Ngô Sĩ Liên</div>
+        <div class="book-rating">
+          <span class="stars">★★★★★</span>
+          <span class="rating-count">(456 đánh giá)</span>
+        </div>
+        <div class="book-footer">
+          <div class="book-price">220.000đ</div>
+          <button class="add-to-cart" data-book-id="6" data-book-name="Đại Việt Sử Ký Toàn Thư">+ Thêm</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════ NEWSLETTER ═══════════════════════════════── -->
+<section id="newsletter">
+  <h2>Nhận ưu đãi độc quyền</h2>
+  <p>Đăng ký email để nhận thông báo sách mới và giảm giá lên đến 40%</p>
+  <form id="newsletter-form" onsubmit="submitNewsletter(event)">
+    <input id="newsletter-email" type="email" placeholder="Nhập địa chỉ email của bạn…" required />
+    <button id="newsletter-submit" type="submit">Đăng ký</button>
+  </form>
+  <p id="newsletter-message"></p>
+</section>
+
+<!-- ═══════════════════════════ FOOTER ═══════════════════════════════════── -->
+<footer id="footer">
+  <div class="brand-footer">PageTurn</div>
+  <p>© 2024 PageTurn Bookstore. Nhà sách trực tuyến hàng đầu Việt Nam.</p>
+  <p>📧 support@pageturn.vn &nbsp;|&nbsp; 📞 1800-1234</p>
+</footer>
+
+<!-- ═══════════════════════════ LOGIN MODAL ══════════════════════════════── -->
+<div id="login-modal">
+  <div id="login-form-wrap">
+    <button id="close-modal" onclick="closeLoginModal()">✕</button>
+    <h2>Đăng nhập</h2>
+    <p>Chào mừng trở lại PageTurn!</p>
+    <div class="form-group">
+      <label for="username">Tên đăng nhập</label>
+      <input id="username" type="text" placeholder="Nhập tên đăng nhập" autocomplete="username" />
+    </div>
+    <div class="form-group">
+      <label for="password">Mật khẩu</label>
+      <input id="password" type="password" placeholder="Nhập mật khẩu" autocomplete="current-password" />
+    </div>
+    <button id="login-btn" onclick="handleLogin()">Đăng nhập</button>
+    <p id="login-error"></p>
+    <p id="login-success">✅ Đăng nhập thành công! Đang chuyển hướng…</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ TOAST ════════════════════════════════════── -->
+<div id="toast"></div>
+
+<!-- ═══════════════════════════ SCRIPTS ══════════════════════════════════── -->
+<script>
+  // ── Cart ──────────────────────────────────────────────────────────────────
+  let cartItems = [];
+
+  document.querySelectorAll('.add-to-cart').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const bookId   = btn.dataset.bookId;
+      const bookName = btn.dataset.bookName;
+      cartItems.push({ id: bookId, name: bookName });
+      document.getElementById('cart-count').textContent = cartItems.length;
+      showToast(`📚 Đã thêm "${bookName}" vào giỏ hàng!`);
+    });
+  });
+
+  // ── Toast ─────────────────────────────────────────────────────────────────
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  // ── Search ────────────────────────────────────────────────────────────────
+  document.getElementById('search-btn').addEventListener('click', doSearch);
+  document.getElementById('search-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') doSearch();
+  });
+
+  function doSearch() {
+    const q = document.getElementById('search-input').value.trim().toLowerCase();
+    if (!q) return;
+    const cards = document.querySelectorAll('.book-card');
+    let found = 0;
+    cards.forEach(card => {
+      const title  = card.querySelector('.book-title').textContent.toLowerCase();
+      const author = card.querySelector('.book-author').textContent.toLowerCase();
+      const match  = title.includes(q) || author.includes(q);
+      card.style.display = match ? '' : 'none';
+      if (match) found++;
+    });
+    showToast(found > 0 ? `Tìm thấy ${found} kết quả cho "${q}"` : `Không tìm thấy "${q}"`);
+  }
+
+  // ── Category filter ───────────────────────────────────────────────────────
+  document.querySelectorAll('.category-tag').forEach(tag => {
+    tag.addEventListener('click', () => {
+      document.querySelectorAll('.category-tag').forEach(t => t.classList.remove('active'));
+      tag.classList.add('active');
+      const cat = tag.dataset.cat;
+      document.querySelectorAll('.book-card').forEach(card => {
+        card.style.display = (cat === 'all' || card.dataset.cat === cat) ? '' : 'none';
+      });
+    });
+  });
+
+  // ── Login modal ───────────────────────────────────────────────────────────
+  document.getElementById('login-link').addEventListener('click', e => {
+    e.preventDefault();
+    document.getElementById('login-modal').classList.add('open');
+  });
+  function closeLoginModal() {
+    document.getElementById('login-modal').classList.remove('open');
+    document.getElementById('login-error').textContent = '';
+    document.getElementById('login-success').style.display = 'none';
+    document.getElementById('username').value = '';
+    document.getElementById('password').value = '';
+  }
+
+  function handleLogin() {
+    const user = document.getElementById('username').value.trim();
+    const pass = document.getElementById('password').value;
+    const errEl = document.getElementById('login-error');
+    const sucEl = document.getElementById('login-success');
+    errEl.textContent = '';
+    sucEl.style.display = 'none';
+
+    if (!user || !pass) {
+      errEl.textContent = 'Vui lòng nhập đầy đủ thông tin.';
+      return;
+    }
+    // Demo: valid credentials
+    if (user === 'testuser' && pass === 'password123') {
+      sucEl.style.display = 'block';
+      setTimeout(closeLoginModal, 1800);
+    } else {
+      errEl.textContent = 'Tên đăng nhập hoặc mật khẩu không đúng.';
+    }
+  }
+
+  // ── Newsletter ────────────────────────────────────────────────────────────
+  function submitNewsletter(e) {
+    e.preventDefault();
+    const email = document.getElementById('newsletter-email').value;
+    const msg   = document.getElementById('newsletter-message');
+    if (email.includes('@')) {
+      msg.textContent = `✅ Cảm ơn! Chúng tôi sẽ gửi ưu đãi đến ${email}`;
+      msg.className = 'success';
+      document.getElementById('newsletter-email').value = '';
+    } else {
+      msg.textContent = '❌ Email không hợp lệ, vui lòng kiểm tra lại.';
+      msg.className = 'error';
+    }
+  }
+</script>
+</body>
+</html>

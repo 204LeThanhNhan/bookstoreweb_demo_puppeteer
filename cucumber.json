@@ -1,0 +1,9 @@
+{
+  "default": {
+    "require":     ["tests/support/world.js", "tests/support/hooks.js",
+                    "tests/features/step_definitions/*.js"],
+    "format":      ["progress-bar", "html:tests/reports/cucumber-report.html"],
+    "paths":       ["tests/features/*.feature"],
+    "timeout":     30000
+  }
+}
